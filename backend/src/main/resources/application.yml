@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: smart-fnb-pos
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  datasource:
+    # Values match docs/mysql-setup-guide.md. Password comes from the DB_PASSWORD env var.
+    url: "jdbc:mysql://localhost:3306/smartfnb_pos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+    username: smartfnb_app
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      # NEVER auto-create/alter in this project. Flyway owns the schema; Hibernate validates.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.smartfnb.pos: INFO
+
+# Pricing rules. NOTE: these are sensible DEFAULTS to confirm with the business
+# (Malaysia: 10% service charge, 6% SST). Change here without code edits.
+pos:
+  pricing:
+    service-charge-rate: 0.10
+    tax-rate: 0.06
+    currency: MYR
+  security:
+    jwt:
+      # Override in production: set JWT_SECRET to a long random string (>= 32 bytes).
+      secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789-abcdefghijklmnopqrstuvwxyz}
+      expiration-minutes: 480
+    # First-run bootstrap admin (created only if the users table is empty).
+    bootstrap-admin:
+      username: ${ADMIN_USERNAME:admin}
+      password: ${ADMIN_PASSWORD:admin1234}
